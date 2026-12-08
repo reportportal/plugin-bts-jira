@@ -1,0 +1,37 @@
+/*
+ * Redirects Maven Central requests to the Google Maven Central mirror.
+ *
+ * Needed because shared CI runners get HTTP 429 (Too Many Requests) from
+ * repo.maven.apache.org. This also covers repositories declared inside remote
+ * `apply from:` scripts (e.g. reportportal/gradle-scripts release-fat.gradle),
+ * which pluginManagement/build.gradle changes cannot reach.
+ *
+ * Usage: ./gradlew build --init-script gradle/mirror.init.gradle
+ *
+ * Artifacts missing from the mirror return 404, and Gradle then falls through
+ * to the next repository in the list (e.g. plugins.gradle.org).
+ */
+
+def centralMirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+def centralUrls = [
+        "https://repo.maven.apache.org/maven2",
+        "https://repo1.maven.org/maven2"
+]
+
+def redirectCentral = { ArtifactRepository repo ->
+    if (repo instanceof MavenArtifactRepository) {
+        def url = repo.url.toString()
+        if (centralUrls.any { url.startsWith(it) }) {
+            repo.url = centralMirror
+        }
+    }
+}
+
+settingsEvaluated { settings ->
+    settings.pluginManagement.repositories.all(redirectCentral)
+}
+
+gradle.allprojects { project ->
+    project.buildscript.repositories.all(redirectCentral)
+    project.repositories.all(redirectCentral)
+}
