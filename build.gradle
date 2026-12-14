@@ -39,13 +39,13 @@ java {
 
 dependencies {
     if (releaseMode) {
-        implementation 'com.epam.reportportal:service-api'
-        annotationProcessor('com.epam.reportportal:service-api') {
+        implementation "com.epam.reportportal:service-api:${serviceApiVersion}"
+        annotationProcessor("com.epam.reportportal:service-api:${serviceApiVersion}") {
             exclude group: 'org.springframework.modulith', module: 'spring-modulith-apt'
         }
     } else {
-        implementation 'com.github.reportportal:service-api:d4b2f7c'
-        annotationProcessor('com.github.reportportal:service-api:d4b2f7c') {
+        implementation 'com.github.reportportal:service-api:2ccd232'
+        annotationProcessor('com.github.reportportal:service-api:2ccd232') {
             exclude group: 'org.springframework.modulith', module: 'spring-modulith-apt'
         }
     }
